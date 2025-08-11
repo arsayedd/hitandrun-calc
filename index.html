@@ -1,0 +1,1549 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HitAndRun Product P&L Calculator | حاسبة ربح وخسارة منتجات الهِت آند رن</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700&display=swap');
+        
+        * {
+            font-family: 'Cairo', sans-serif;
+        }
+        
+        .gradient-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        .card-shadow {
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+        
+        .input-focus:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        
+        .animate-pulse-slow {
+            animation: pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+        
+        .table-hover:hover {
+            background-color: #f8fafc;
+            transform: translateY(-1px);
+            transition: all 0.2s ease;
+        }
+        
+        .profit-positive {
+            color: #10b981;
+        }
+        
+        .profit-negative {
+            color: #ef4444;
+        }
+        
+        .suggestion-box {
+            background: linear-gradient(45deg, #fef3c7, #fde68a);
+            border-left: 4px solid #f59e0b;
+        }
+        
+        .loading-spinner {
+            border: 2px solid #f3f3f3;
+            border-top: 2px solid #667eea;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .slide-in {
+            animation: slideIn 0.5s ease-out;
+        }
+        
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .number-input {
+            text-align: right;
+        }
+        
+        .rtl-input {
+            direction: rtl;
+        }
+        
+        .calculation-mode-toggle {
+            background: #f3f4f6;
+            border-radius: 12px;
+            padding: 4px;
+        }
+        
+        .calculation-mode-toggle button {
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+        
+        .calculation-mode-toggle button.active {
+            background: #667eea;
+            color: white;
+            box-shadow: 0 2px 4px rgba(102, 126, 234, 0.3);
+        }
+        
+        .stats-card {
+            background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+            border: 1px solid #e2e8f0;
+        }
+        
+        .warning-badge {
+            background: linear-gradient(45deg, #fef3c7, #fde68a);
+            color: #92400e;
+            border: 1px solid #f59e0b;
+        }
+        
+        .success-badge {
+            background: linear-gradient(45deg, #d1fae5, #a7f3d0);
+            color: #065f46;
+            border: 1px solid #10b981;
+        }
+        
+        /* Mobile optimizations */
+        @media (max-width: 768px) {
+            .container {
+                padding: 0 1rem;
+            }
+            
+            .grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .sticky {
+                position: relative;
+            }
+            
+            .text-3xl {
+                font-size: 1.5rem;
+            }
+            
+            .px-6 {
+                padding-left: 0.75rem;
+                padding-right: 0.75rem;
+            }
+            
+            .py-3 {
+                padding-top: 0.5rem;
+                padding-bottom: 0.5rem;
+            }
+            
+            .calculation-mode-toggle {
+                width: 100%;
+            }
+            
+            .calculation-mode-toggle button {
+                flex: 1;
+                font-size: 0.875rem;
+                padding: 0.75rem 0.5rem;
+            }
+            
+            .table-responsive {
+                overflow-x: auto;
+                -webkit-overflow-scrolling: touch;
+            }
+            
+            table {
+                min-width: 800px;
+            }
+        }
+        
+        /* Print styles */
+        @media print {
+            @page {
+                margin: 0.5in;
+                size: A4 landscape;
+            }
+            
+            .no-print {
+                display: none !important;
+            }
+            
+            .print-break {
+                page-break-before: always;
+            }
+            
+            body {
+                background: white !important;
+                color: black !important;
+                font-size: 10px !important;
+            }
+            
+            .card-shadow {
+                box-shadow: none !important;
+                border: 1px solid #ccc !important;
+            }
+            
+            .gradient-bg {
+                background: #667eea !important;
+                -webkit-print-color-adjust: exact;
+            }
+            
+            table {
+                border-collapse: collapse !important;
+                width: 100% !important;
+                min-width: unset !important;
+            }
+            
+            th, td {
+                border: 1px solid #000 !important;
+                padding: 4px !important;
+                font-size: 9px !important;
+                text-align: center !important;
+            }
+            
+            .table-responsive {
+                overflow: visible !important;
+            }
+            
+            .detailed-breakdown {
+                margin: 10px 0 !important;
+                border: 1px solid #000 !important;
+                padding: 5px !important;
+            }
+            
+            .breakdown-header {
+                font-weight: bold !important;
+                background-color: #f0f0f0 !important;
+                text-align: center !important;
+            }
+        }
+    </style>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        'cairo': ['Cairo', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-gray-50 font-cairo">
+    <!-- Header -->
+    <header class="gradient-bg text-white py-4 md:py-6 shadow-lg no-print">
+        <div class="container mx-auto px-4">
+            <div class="flex flex-col md:flex-row items-center justify-between">
+                <div class="flex items-center space-x-4 space-x-reverse mb-2 md:mb-0">
+                    <div class="bg-white bg-opacity-20 p-2 md:p-3 rounded-full">
+                        <i class="fas fa-calculator text-xl md:text-2xl"></i>
+                    </div>
+                    <div class="text-center md:text-right">
+                        <h1 class="text-xl md:text-3xl font-bold">حاسبة ربح وخسارة الهِت آند رن</h1>
+                        <p class="text-blue-100 mt-1 text-sm md:text-base">نظام تحليل الربحية المتقدم لمنتجات التجارة الإلكترونية</p>
+                    </div>
+                </div>
+                <div class="text-center md:text-right">
+                    <p class="text-sm opacity-80">إصدار 3.0</p>
+                    <p class="text-xs opacity-60">تحليل شامل ومتطور</p>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="container mx-auto px-4 py-8">
+        <!-- Calculation Mode Toggle -->
+        <div class="mb-6 md:mb-8 flex justify-center no-print">
+            <div class="calculation-mode-toggle flex w-full md:w-auto">
+                <button id="scenarioModeBtn" class="px-4 md:px-6 py-2 md:py-3 text-sm font-medium active flex-1 md:flex-none">
+                    <i class="fas fa-chart-line ml-2"></i>
+                    <span class="hidden sm:inline">وضع السيناريوهات</span>
+                    <span class="sm:hidden">سيناريوهات</span>
+                </button>
+                <button id="actualModeBtn" class="px-4 md:px-6 py-2 md:py-3 text-sm font-medium flex-1 md:flex-none">
+                    <i class="fas fa-clipboard-list ml-2"></i>
+                    <span class="hidden sm:inline">وضع البيانات الفعلية</span>
+                    <span class="sm:hidden">فعلية</span>
+                </button>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 md:gap-8">
+            <!-- Input Form -->
+            <div class="lg:col-span-1 order-1 lg:order-1">
+                <div class="bg-white rounded-lg card-shadow p-4 md:p-6 lg:sticky lg:top-8">
+                    <h2 class="text-xl font-bold text-gray-800 mb-6 flex items-center">
+                        <i class="fas fa-edit text-blue-600 ml-2"></i>
+                        بيانات المنتج والتسعير
+                    </h2>
+                    
+                    <form id="calculatorForm" class="space-y-4">
+                        <!-- Product Info -->
+                        <div class="bg-indigo-50 p-4 rounded-lg">
+                            <h3 class="font-semibold text-indigo-800 mb-3">معلومات المنتج</h3>
+                            
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">اسم المنتج</label>
+                                <input type="text" id="productName" class="w-full p-3 border border-gray-300 rounded-lg input-focus rtl-input" placeholder="مثال: تيشيرت قطني">
+                            </div>
+                            
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">سعر الجملة (جنيه)</label>
+                                <input type="number" id="wholesalePrice" class="w-full p-3 border border-gray-300 rounded-lg input-focus number-input rtl-input" placeholder="100" min="0" step="0.01">
+                            </div>
+                            
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">سعر البيع المقترح (جنيه)</label>
+                                <input type="number" id="sellingPrice" class="w-full p-3 border border-gray-300 rounded-lg input-focus number-input rtl-input" placeholder="200" min="0" step="0.01">
+                            </div>
+                        </div>
+
+                        <!-- Scenario Mode Inputs -->
+                        <div id="scenarioInputs">
+                            <div class="bg-blue-50 p-4 rounded-lg">
+                                <h3 class="font-semibold text-blue-800 mb-3">بيانات متوقعة</h3>
+                                
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">إجمالي الطلبات المتوقعة</label>
+                                    <input type="number" id="totalOrders" class="w-full p-3 border border-gray-300 rounded-lg input-focus number-input rtl-input" placeholder="1000" min="1" step="1">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Actual Mode Inputs -->
+                        <div id="actualInputs" class="hidden">
+                            <div class="bg-green-50 p-4 rounded-lg">
+                                <h3 class="font-semibold text-green-800 mb-3">البيانات الفعلية</h3>
+                                
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">إجمالي الطلبات الواردة</label>
+                                    <input type="number" id="actualTotalOrders" class="w-full p-3 border border-gray-300 rounded-lg input-focus number-input rtl-input" placeholder="1000" min="0" step="1">
+                                </div>
+                                
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">الطلبات المسلمة بنجاح</label>
+                                    <input type="number" id="deliveredOrders" class="w-full p-3 border border-gray-300 rounded-lg input-focus number-input rtl-input" placeholder="800" min="0" step="1">
+                                </div>
+                                
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">الطلبات المرتجعة</label>
+                                    <input type="number" id="returnedOrders" class="w-full p-3 border border-gray-300 rounded-lg input-focus number-input rtl-input" placeholder="150" min="0" step="1">
+                                </div>
+                                
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">الوحدات الهالكة/التالفة</label>
+                                    <input type="number" id="damagedUnits" class="w-full p-3 border border-gray-300 rounded-lg input-focus number-input rtl-input" placeholder="50" min="0" step="1">
+                                </div>
+                                
+                                <div class="mt-3 p-3 bg-red-100 rounded-lg">
+                                    <p class="text-sm text-red-800">
+                                        <i class="fas fa-exclamation-triangle ml-1"></i>
+                                        خسائر الهالك الفعلية: <span id="actualDamageLoss" class="font-semibold text-red-600">-</span>
+                                    </p>
+                                    <p class="text-xs text-red-600 mt-1">
+                                        قيمة الوحدات الهالكة التي لا يمكن استردادها
+                                    </p>
+                                </div>
+                                
+                                <div class="mt-3 p-3 bg-blue-100 rounded-lg">
+                                    <p class="text-sm text-blue-800">
+                                        <i class="fas fa-info-circle ml-1"></i>
+                                        سيتم حساب معدل التسليم تلقائياً: <span id="calculatedDeliveryRate" class="font-semibold">-</span>
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Costs -->
+                        <div class="bg-red-50 p-4 rounded-lg">
+                            <h3 class="font-semibold text-red-800 mb-3">التكاليف التشغيلية</h3>
+                            
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">تكلفة الإعلان لكل طلب (جنيه)</label>
+                                <input type="number" id="adCostPerOrder" class="w-full p-3 border border-gray-300 rounded-lg input-focus number-input rtl-input" placeholder="50" min="0" step="0.01">
+                            </div>
+                            
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">تكلفة الشحن لكل طلب (جنيه)</label>
+                                <input type="number" id="shippingCostPerOrder" class="w-full p-3 border border-gray-300 rounded-lg input-focus number-input rtl-input" placeholder="30" min="0" step="0.01">
+                            </div>
+                            
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">تكلفة المرتجع لكل وحدة (جنيه)</label>
+                                <input type="number" id="returnCostPerReturn" class="w-full p-3 border border-gray-300 rounded-lg input-focus number-input rtl-input" placeholder="20" min="0" step="0.01">
+                            </div>
+                            
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">تكلفة الوحدة الهالكة (جنيه)</label>
+                                <input type="number" id="damageCostPerUnit" class="w-full p-3 border border-gray-300 rounded-lg input-focus number-input rtl-input" placeholder="10" min="0" step="0.01">
+                                <p class="text-xs text-gray-500 mt-1">تكاليف إضافية للوحدات التالفة (تخزين، تخلص، إلخ)</p>
+                            </div>
+                            
+                            <!-- Warehouse/Storage Costs -->
+                            <div class="mt-4 p-3 bg-orange-50 rounded-lg border border-orange-200">
+                                <h4 class="font-semibold text-orange-800 mb-3">مصاريف المخزن</h4>
+                                
+                                <div class="mb-3">
+                                    <label class="block text-sm font-medium text-orange-700 mb-1">تكلفة التغليف لكل طلب (جنيه)</label>
+                                    <input type="number" id="packagingCostPerOrder" class="w-full p-2 border border-orange-300 rounded-lg input-focus number-input rtl-input" placeholder="5" min="0" step="0.01">
+                                    <p class="text-xs text-orange-600 mt-1">تكلفة أكياس، كرتون، شريط لاصق، إلخ</p>
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <label class="block text-sm font-medium text-orange-700 mb-1">تكلفة الفلاير لكل طلب (جنيه)</label>
+                                    <input type="number" id="flyerCostPerOrder" class="w-full p-2 border border-orange-300 rounded-lg input-focus number-input rtl-input" placeholder="1" min="0" step="0.01">
+                                    <p class="text-xs text-orange-600 mt-1">فلايرات إعلانية أو كتالوجات مع المنتج</p>
+                                </div>
+                                
+                                <div>
+                                    <label class="block text-sm font-medium text-orange-700 mb-1">تكلفة المخزن لكل طلب (جنيه)</label>
+                                    <input type="number" id="warehouseCostPerOrder" class="w-full p-2 border border-orange-300 rounded-lg input-focus number-input rtl-input" placeholder="3" min="0" step="0.01">
+                                    <p class="text-xs text-orange-600 mt-1">إيجار، عمالة، كهرباء، أمن، إلخ</p>
+                                </div>
+                            </div>
+                            
+                            <div class="mt-4 p-3 bg-red-100 rounded-lg">
+                                <h4 class="font-semibold text-red-800 mb-2">حساب خسائر الهالك</h4>
+                                
+                                <div class="mb-3">
+                                    <label class="block text-sm font-medium text-red-700 mb-1">عدد الوحدات الهالكة المتوقعة</label>
+                                    <input type="number" id="expectedDamagedUnits" class="w-full p-2 border border-red-300 rounded-lg input-focus number-input rtl-input" placeholder="50" min="0" step="1">
+                                    <p class="text-xs text-red-600 mt-1">الوحدات التي لا يمكن بيعها نهائياً</p>
+                                </div>
+                                
+                                <div id="damageCalculation" class="hidden p-2 bg-white bg-opacity-50 rounded border border-red-200">
+                                    <p class="text-sm text-red-800">
+                                        <i class="fas fa-exclamation-triangle ml-1"></i>
+                                        خسائر الهالك المتوقعة: <span id="damageLossAmount" class="font-bold">-</span>
+                                    </p>
+                                    <p class="text-xs text-red-600 mt-1">
+                                        (عدد الوحدات الهالكة × سعر الجملة) + تكاليف إضافية
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Performance -->
+                        <div class="bg-green-50 p-4 rounded-lg">
+                            <h3 class="font-semibold text-green-800 mb-3">معاملات الأداء</h3>
+                            
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">نسبة التحويل (اختياري)</label>
+                                <input type="number" id="conversionRate" class="w-full p-3 border border-gray-300 rounded-lg input-focus number-input rtl-input" placeholder="0.02" min="0" max="1" step="0.001">
+                                <p class="text-xs text-gray-500 mt-1">مثال: 0.02 يعني 2%</p>
+                            </div>
+                            
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">هامش الربح المستهدف (اختياري)</label>
+                                <input type="number" id="targetProfitMargin" class="w-full p-3 border border-gray-300 rounded-lg input-focus number-input rtl-input" placeholder="0.15" min="0" max="1" step="0.01">
+                                <p class="text-xs text-gray-500 mt-1">مثال: 0.15 يعني 15%</p>
+                            </div>
+                            
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">طريقة حساب تكلفة البضاعة</label>
+                                <div class="space-y-2">
+                                    <label class="flex items-center">
+                                        <input type="radio" name="cogsOn" value="delivered" checked class="ml-2">
+                                        <span class="text-sm">على الوحدات المسلمة فقط</span>
+                                    </label>
+                                    <label class="flex items-center">
+                                        <input type="radio" name="cogsOn" value="ordered" class="ml-2">
+                                        <span class="text-sm">على جميع الطلبات</span>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Delivery Rate Scenarios -->
+                        <div class="bg-purple-50 p-4 rounded-lg">
+                            <h3 class="font-semibold text-purple-800 mb-3">سيناريوهات معدل التسليم</h3>
+                            
+                            <div class="grid grid-cols-5 gap-2 mb-4">
+                                <button type="button" class="delivery-rate-btn bg-purple-200 hover:bg-purple-300 text-purple-800 py-2 px-3 rounded text-sm font-medium transition-colors" data-rate="0.6">60%</button>
+                                <button type="button" class="delivery-rate-btn bg-purple-200 hover:bg-purple-300 text-purple-800 py-2 px-3 rounded text-sm font-medium transition-colors" data-rate="0.7">70%</button>
+                                <button type="button" class="delivery-rate-btn bg-purple-200 hover:bg-purple-300 text-purple-800 py-2 px-3 rounded text-sm font-medium transition-colors" data-rate="0.8">80%</button>
+                                <button type="button" class="delivery-rate-btn bg-purple-200 hover:bg-purple-300 text-purple-800 py-2 px-3 rounded text-sm font-medium transition-colors" data-rate="0.9">90%</button>
+                                <button type="button" class="delivery-rate-btn bg-purple-200 hover:bg-purple-300 text-purple-800 py-2 px-3 rounded text-sm font-medium transition-colors" data-rate="1.0">100%</button>
+                            </div>
+                            
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">معدلات مخصصة (مفصولة بفاصلة)</label>
+                                <input type="text" id="customDeliveryRates" class="w-full p-3 border border-gray-300 rounded-lg input-focus rtl-input" placeholder="0.6,0.7,0.8,0.9,1.0">
+                                <p class="text-xs text-gray-500 mt-1">مثال: 0.65,0.75,0.85</p>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="w-full gradient-bg text-white py-3 px-6 rounded-lg font-semibold hover:opacity-90 transition-opacity flex items-center justify-center">
+                            <i class="fas fa-chart-line ml-2"></i>
+                            احسب الربح والخسارة
+                            <div id="loadingSpinner" class="loading-spinner hidden mr-3"></div>
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Results -->
+            <div class="lg:col-span-2">
+                <!-- Summary Cards -->
+                <div id="summaryCards" class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8 hidden">
+                    <div class="bg-white rounded-lg card-shadow p-6 text-center">
+                        <div class="text-3xl font-bold text-green-600" id="bestCaseProfit">-</div>
+                        <div class="text-sm text-gray-600" id="bestCaseLabel">أفضل ربح متوقع</div>
+                        <div class="text-xs text-gray-500 mt-1" id="bestCaseRate">-</div>
+                    </div>
+                    <div class="bg-white rounded-lg card-shadow p-6 text-center">
+                        <div class="text-3xl font-bold text-red-600" id="worstCaseProfit">-</div>
+                        <div class="text-sm text-gray-600" id="worstCaseLabel">أسوأ خسارة متوقعة</div>
+                        <div class="text-xs text-gray-500 mt-1" id="worstCaseRate">-</div>
+                    </div>
+                    <div class="bg-white rounded-lg card-shadow p-6 text-center">
+                        <div class="text-3xl font-bold text-blue-600" id="avgProfit">-</div>
+                        <div class="text-sm text-gray-600">متوسط الربح</div>
+                        <div class="text-xs text-gray-500 mt-1">عبر جميع السيناريوهات</div>
+                    </div>
+                    <div class="bg-white rounded-lg card-shadow p-6 text-center">
+                        <div class="text-3xl font-bold text-purple-600" id="profitableScenariosCount">-</div>
+                        <div class="text-sm text-gray-600">سيناريوهات مربحة</div>
+                        <div class="text-xs text-gray-500 mt-1" id="profitableScenariosPercentage">-</div>
+                    </div>
+                </div>
+
+                <!-- Chart -->
+                <div id="chartContainer" class="bg-white rounded-lg card-shadow p-4 md:p-6 mb-6 md:mb-8 hidden print-break">
+                    <h3 class="text-base md:text-lg font-bold text-gray-800 mb-4 flex items-center">
+                        <i class="fas fa-chart-line text-blue-600 ml-2"></i>
+                        الربح مقابل معدل التسليم
+                    </h3>
+                    <div class="relative" style="height: 300px;">
+                        <canvas id="profitChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Suggestions -->
+                <div id="suggestionsContainer" class="hidden">
+                    <!-- Will be populated by JavaScript -->
+                </div>
+
+                <!-- Results Table -->
+                <div id="resultsContainer" class="bg-white rounded-lg card-shadow overflow-hidden hidden print-break">
+                    <div class="px-4 md:px-6 py-3 md:py-4 border-b border-gray-200">
+                        <h3 class="text-base md:text-lg font-bold text-gray-800 flex items-center">
+                            <i class="fas fa-table text-green-600 ml-2"></i>
+                            تفاصيل النتائج لكل سيناريو
+                        </h3>
+                    </div>
+                    <div class="overflow-x-auto table-responsive">
+                        <table class="w-full">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">معدل التسليم</th>
+                                    <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">الوحدات المسلمة</th>
+                                    <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">المرتجعات</th>
+                                    <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">الهالك</th>
+                                    <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">الإيرادات</th>
+                                    <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">التكاليف الكلية</th>
+                                    <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">الربح الإجمالي</th>
+                                    <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">هامش الربح</th>
+                                    <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">الحالة</th>
+                                </tr>
+                            </thead>
+                            <tbody id="resultsTableBody" class="bg-white divide-y divide-gray-200">
+                                <!-- Results will be populated here -->
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                    </div>
+                
+                <!-- Detailed Cost Breakdown -->
+                <div id="detailedBreakdown" class="bg-white rounded-lg card-shadow overflow-hidden mt-6 hidden print-break">
+                    <div class="px-4 md:px-6 py-3 md:py-4 border-b border-gray-200">
+                        <h3 class="text-base md:text-lg font-bold text-gray-800 flex items-center">
+                            <i class="fas fa-chart-pie text-purple-600 ml-2"></i>
+                            تفصيل التكاليف لكل سيناريو
+                        </h3>
+                    </div>
+                    <div id="breakdownContent" class="p-4">
+                        <!-- Will be populated by JavaScript -->
+                    </div>
+                    
+                    <!-- Export Buttons -->
+                    <div class="px-4 md:px-6 py-3 md:py-4 bg-gray-50 border-t border-gray-200 no-print">
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-4">
+                            <button id="exportCSV" class="bg-green-600 text-white px-3 md:px-4 py-2 rounded-lg text-xs md:text-sm font-medium hover:bg-green-700 transition-colors flex items-center justify-center">
+                                <i class="fas fa-file-csv ml-1 md:ml-2"></i>
+                                <span class="hidden sm:inline">تصدير </span>CSV
+                            </button>
+                            <button id="exportJSON" class="bg-blue-600 text-white px-3 md:px-4 py-2 rounded-lg text-xs md:text-sm font-medium hover:bg-blue-700 transition-colors flex items-center justify-center">
+                                <i class="fas fa-file-code ml-1 md:ml-2"></i>
+                                <span class="hidden sm:inline">تصدير </span>JSON
+                            </button>
+                            <button id="printReport" class="bg-purple-600 text-white px-3 md:px-4 py-2 rounded-lg text-xs md:text-sm font-medium hover:bg-purple-700 transition-colors flex items-center justify-center">
+                                <i class="fas fa-print ml-1 md:ml-2"></i>
+                                طباعة
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Hero Image -->
+    <div class="mt-16 mb-8">
+        <div class="relative overflow-hidden rounded-lg mx-4">
+            <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/98db51a3-9bfb-43d0-aac9-3c203996d9e7.png" alt="Modern e-commerce analytics dashboard showing profit and loss calculations with colorful charts, graphs, and financial data on computer screens in a bright office environment" class="w-full h-64 object-cover"/>
+            <div class="absolute inset-0 bg-gradient-to-r from-blue-900 to-purple-900 opacity-75"></div>
+            <div class="absolute inset-0 flex items-center justify-center">
+                <div class="text-center text-white">
+                    <h2 class="text-3xl font-bold mb-2">نظام تحليل متطور للربحية</h2>
+                    <p class="text-blue-200">احصل على رؤى عميقة لاتخاذ قرارات تجارية ذكية</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Global variables
+        let calculationResults = [];
+        let profitChart = null;
+
+        // Initialize the application
+        document.addEventListener('DOMContentLoaded', function() {
+            setupEventListeners();
+            populateDefaultValues();
+        });
+
+        function setupEventListeners() {
+            // Form submission
+            document.getElementById('calculatorForm').addEventListener('submit', handleFormSubmit);
+            
+            // Mode toggle buttons
+            document.getElementById('scenarioModeBtn').addEventListener('click', () => switchMode('scenario'));
+            document.getElementById('actualModeBtn').addEventListener('click', () => switchMode('actual'));
+            
+            // Delivery rate buttons
+            document.querySelectorAll('.delivery-rate-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    toggleDeliveryRateButton(this);
+                });
+            });
+            
+            // Export buttons
+            document.getElementById('exportCSV').addEventListener('click', exportToCSV);
+            document.getElementById('exportJSON').addEventListener('click', exportToJSON);
+            document.getElementById('printReport').addEventListener('click', printReport);
+        }
+        
+        function switchMode(mode) {
+            const scenarioBtn = document.getElementById('scenarioModeBtn');
+            const actualBtn = document.getElementById('actualModeBtn');
+            const scenarioInputs = document.getElementById('scenarioInputs');
+            const actualInputs = document.getElementById('actualInputs');
+            
+            if (mode === 'scenario') {
+                scenarioBtn.classList.add('active');
+                actualBtn.classList.remove('active');
+                scenarioInputs.classList.remove('hidden');
+                actualInputs.classList.add('hidden');
+            } else {
+                actualBtn.classList.add('active');
+                scenarioBtn.classList.remove('active');
+                actualInputs.classList.remove('hidden');
+                scenarioInputs.classList.add('hidden');
+            }
+        }
+
+        function populateDefaultValues() {
+            document.getElementById('wholesalePrice').value = '100';
+            document.getElementById('sellingPrice').value = '200';
+            document.getElementById('totalOrders').value = '1000';
+            document.getElementById('adCostPerOrder').value = '50';
+            document.getElementById('shippingCostPerOrder').value = '30';
+            document.getElementById('returnCostPerReturn').value = '20';
+            document.getElementById('damageCostPerUnit').value = '10';
+            document.getElementById('expectedDamagedUnits').value = '50';
+            document.getElementById('packagingCostPerOrder').value = '5';
+            document.getElementById('flyerCostPerOrder').value = '1';
+            document.getElementById('warehouseCostPerOrder').value = '3';
+            document.getElementById('customDeliveryRates').value = '0.6,0.7,0.8,0.9,1.0';
+            
+            // Setup event listeners for damage calculation
+            setupDamageCalculationListeners();
+        }
+        
+        function setupDamageCalculationListeners() {
+            const wholesalePriceInput = document.getElementById('wholesalePrice');
+            const expectedDamagedInput = document.getElementById('expectedDamagedUnits');
+            const damageCostInput = document.getElementById('damageCostPerUnit');
+            const actualDamagedInput = document.getElementById('damagedUnits');
+            
+            function updateDamageCalculations() {
+                updateExpectedDamageCalculation();
+                updateActualDamageCalculation();
+                updateCalculatedDeliveryRate();
+            }
+            
+            wholesalePriceInput.addEventListener('input', updateDamageCalculations);
+            expectedDamagedInput.addEventListener('input', updateDamageCalculations);
+            damageCostInput.addEventListener('input', updateDamageCalculations);
+            if (actualDamagedInput) actualDamagedInput.addEventListener('input', updateDamageCalculations);
+            
+            // Add listeners for actual mode inputs
+            const actualTotalOrdersInput = document.getElementById('actualTotalOrders');
+            const deliveredOrdersInput = document.getElementById('deliveredOrders');
+            
+            if (actualTotalOrdersInput) actualTotalOrdersInput.addEventListener('input', updateCalculatedDeliveryRate);
+            if (deliveredOrdersInput) deliveredOrdersInput.addEventListener('input', updateCalculatedDeliveryRate);
+            
+            // Initial calculation
+            updateDamageCalculations();
+        }
+        
+        function updateExpectedDamageCalculation() {
+            const wholesalePrice = parseFloat(document.getElementById('wholesalePrice').value) || 0;
+            const expectedDamaged = parseInt(document.getElementById('expectedDamagedUnits').value) || 0;
+            const damageCost = parseFloat(document.getElementById('damageCostPerUnit').value) || 0;
+            
+            if (expectedDamaged > 0 && wholesalePrice > 0) {
+                const damageLoss = (expectedDamaged * wholesalePrice) + (expectedDamaged * damageCost);
+                document.getElementById('damageLossAmount').textContent = formatCurrency(damageLoss);
+                document.getElementById('damageCalculation').classList.remove('hidden');
+            } else {
+                document.getElementById('damageCalculation').classList.add('hidden');
+            }
+        }
+        
+        function updateActualDamageCalculation() {
+            const wholesalePrice = parseFloat(document.getElementById('wholesalePrice').value) || 0;
+            const actualDamaged = parseInt(document.getElementById('damagedUnits').value) || 0;
+            const damageCost = parseFloat(document.getElementById('damageCostPerUnit').value) || 0;
+            
+            if (actualDamaged > 0 && wholesalePrice > 0) {
+                const actualDamageLoss = (actualDamaged * wholesalePrice) + (actualDamaged * damageCost);
+                document.getElementById('actualDamageLoss').textContent = formatCurrency(actualDamageLoss);
+            } else {
+                document.getElementById('actualDamageLoss').textContent = 'لا يوجد';
+            }
+        }
+        
+        function updateCalculatedDeliveryRate() {
+            const actualTotal = parseInt(document.getElementById('actualTotalOrders').value) || 0;
+            const delivered = parseInt(document.getElementById('deliveredOrders').value) || 0;
+            
+            if (actualTotal > 0 && delivered >= 0) {
+                const rate = (delivered / actualTotal * 100).toFixed(1);
+                document.getElementById('calculatedDeliveryRate').textContent = rate + '%';
+            } else {
+                document.getElementById('calculatedDeliveryRate').textContent = '-';
+            }
+        }
+
+        function toggleDeliveryRateButton(button) {
+            button.classList.toggle('bg-purple-500');
+            button.classList.toggle('text-white');
+            button.classList.toggle('bg-purple-200');
+            button.classList.toggle('text-purple-800');
+            
+            updateCustomDeliveryRates();
+        }
+
+        function updateCustomDeliveryRates() {
+            const selectedRates = [];
+            document.querySelectorAll('.delivery-rate-btn').forEach(btn => {
+                if (btn.classList.contains('bg-purple-500')) {
+                    selectedRates.push(btn.dataset.rate);
+                }
+            });
+            
+            if (selectedRates.length > 0) {
+                document.getElementById('customDeliveryRates').value = selectedRates.join(',');
+            }
+        }
+
+        function handleFormSubmit(e) {
+            e.preventDefault();
+            
+            showLoading(true);
+            
+            setTimeout(() => {
+                try {
+                    const inputs = gatherInputs();
+                    console.log('Inputs gathered:', inputs); // Debug log
+                    
+                    if (validateInputs(inputs)) {
+                        calculationResults = performCalculations(inputs);
+                        console.log('Calculation results:', calculationResults); // Debug log
+                        displayResults(calculationResults, inputs);
+                        showResultContainers();
+                    }
+                } catch (error) {
+                    console.error('Error in calculations:', error);
+                    alert('حدث خطأ في العمليات الحسابية. يرجى المحاولة مرة أخرى.');
+                } finally {
+                    showLoading(false);
+                }
+            }, 500);
+        }
+
+        function showLoading(show) {
+            const spinner = document.getElementById('loadingSpinner');
+            const submitBtn = document.querySelector('button[type="submit"]');
+            
+            if (show) {
+                spinner.classList.remove('hidden');
+                submitBtn.disabled = true;
+            } else {
+                spinner.classList.add('hidden');
+                submitBtn.disabled = false;
+            }
+        }
+
+        function gatherInputs() {
+            const deliveryRatesStr = document.getElementById('customDeliveryRates').value;
+            const deliveryRates = deliveryRatesStr.split(',').map(rate => parseFloat(rate.trim())).filter(rate => !isNaN(rate));
+            
+            const isActualMode = !document.getElementById('actualInputs').classList.contains('hidden');
+            
+            return {
+                productName: document.getElementById('productName').value || 'منتج غير محدد',
+                wholesalePrice: parseFloat(document.getElementById('wholesalePrice').value) || 0,
+                sellingPrice: parseFloat(document.getElementById('sellingPrice').value) || 0,
+                totalOrders: isActualMode ? 
+                    parseInt(document.getElementById('actualTotalOrders').value) || 0 :
+                    parseInt(document.getElementById('totalOrders').value) || 0,
+                actualDelivered: isActualMode ? parseInt(document.getElementById('deliveredOrders').value) || 0 : null,
+                actualReturned: isActualMode ? parseInt(document.getElementById('returnedOrders').value) || 0 : null,
+                actualDamaged: isActualMode ? parseInt(document.getElementById('damagedUnits').value) || 0 : null,
+                expectedDamaged: parseInt(document.getElementById('expectedDamagedUnits').value) || 0,
+                conversionRate: parseFloat(document.getElementById('conversionRate').value) || null,
+                adCostPerOrder: parseFloat(document.getElementById('adCostPerOrder').value) || 0,
+                shippingCostPerOrder: parseFloat(document.getElementById('shippingCostPerOrder').value) || 0,
+                returnCostPerReturn: parseFloat(document.getElementById('returnCostPerReturn').value) || 0,
+                damageCostPerUnit: parseFloat(document.getElementById('damageCostPerUnit').value) || 0,
+                packagingCostPerOrder: parseFloat(document.getElementById('packagingCostPerOrder').value) || 0,
+                flyerCostPerOrder: parseFloat(document.getElementById('flyerCostPerOrder').value) || 0,
+                warehouseCostPerOrder: parseFloat(document.getElementById('warehouseCostPerOrder').value) || 0,
+                targetProfitMargin: parseFloat(document.getElementById('targetProfitMargin').value) || null,
+                cogsOn: document.querySelector('input[name="cogsOn"]:checked').value,
+                deliveryRateScenarios: deliveryRates.length > 0 ? deliveryRates : [0.6, 0.7, 0.8, 0.9, 1.0],
+                isActualMode: isActualMode
+            };
+        }
+
+        function validateInputs(inputs) {
+            if (inputs.wholesalePrice <= 0) {
+                alert('يرجى إدخال سعر جملة صحيح');
+                return false;
+            }
+            if (inputs.sellingPrice <= 0) {
+                alert('يرجى إدخال سعر بيع صحيح');
+                return false;
+            }
+            if (inputs.totalOrders <= 0) {
+                alert('يرجى إدخال عدد طلبات صحيح');
+                return false;
+            }
+            if (inputs.deliveryRateScenarios.length === 0) {
+                alert('يرجى إدخال معدلات تسليم صحيحة');
+                return false;
+            }
+            return true;
+        }
+
+        function performCalculations(inputs) {
+            const results = [];
+            
+            if (inputs.isActualMode) {
+                // Calculate based on actual data
+                const actualDeliveryRate = inputs.totalOrders > 0 ? inputs.actualDelivered / inputs.totalOrders : 0;
+                const damagedCount = inputs.actualDamaged || 0;
+                
+                const revenue = inputs.actualDelivered * inputs.sellingPrice;
+                
+                const cogs = inputs.cogsOn === 'delivered' 
+                    ? inputs.actualDelivered * inputs.wholesalePrice 
+                    : inputs.totalOrders * inputs.wholesalePrice;
+                
+                const adsTotal = inputs.totalOrders * inputs.adCostPerOrder;
+                const shippingTotal = inputs.totalOrders * inputs.shippingCostPerOrder;
+                const returnsTotal = inputs.actualReturned * inputs.returnCostPerReturn;
+                const damageTotal = damagedCount * (inputs.wholesalePrice + inputs.damageCostPerUnit);
+                const packagingTotal = inputs.totalOrders * inputs.packagingCostPerOrder;
+                const flyerTotal = inputs.totalOrders * inputs.flyerCostPerOrder;
+                const warehouseTotal = inputs.totalOrders * inputs.warehouseCostPerOrder;
+                
+                const totalCosts = cogs + adsTotal + shippingTotal + returnsTotal + damageTotal + packagingTotal + flyerTotal + warehouseTotal;
+                const grossProfit = revenue - totalCosts;
+                const profitPerTotalOrder = inputs.totalOrders > 0 ? grossProfit / inputs.totalOrders : 0;
+                const profitPerDelivered = inputs.actualDelivered > 0 ? grossProfit / inputs.actualDelivered : 0;
+                const profitMargin = revenue > 0 ? grossProfit / revenue : 0;
+                const isProfitable = grossProfit >= 0;
+                
+                results.push({
+                    deliveryRate: actualDeliveryRate,
+                    deliveredCount: inputs.actualDelivered,
+                    returnCount: inputs.actualReturned,
+                    damagedCount: damagedCount,
+                    revenue,
+                    cogs,
+                    adsTotal,
+                    shippingTotal,
+                    returnsTotal,
+                    damageTotal,
+                    totalCosts,
+                    grossProfit,
+                    profitPerTotalOrder,
+                    profitPerDelivered,
+                    profitMargin,
+                    isProfitable,
+                    suggestedPrice: null,
+                    isActual: true
+                });
+            } else {
+                // Calculate scenarios
+                inputs.deliveryRateScenarios.forEach(deliveryRate => {
+                    const deliveredCount = Math.round(inputs.totalOrders * deliveryRate);
+                    const returnCount = inputs.totalOrders - deliveredCount;
+                    const damagedCount = inputs.expectedDamaged || 0;
+                    
+                    const revenue = deliveredCount * inputs.sellingPrice;
+                    
+                    const cogs = inputs.cogsOn === 'delivered' 
+                        ? deliveredCount * inputs.wholesalePrice 
+                        : inputs.totalOrders * inputs.wholesalePrice;
+                    
+                    const adsTotal = inputs.totalOrders * inputs.adCostPerOrder;
+                    const shippingTotal = inputs.totalOrders * inputs.shippingCostPerOrder;
+                    const returnsTotal = returnCount * inputs.returnCostPerReturn;
+                    const damageTotal = damagedCount * (inputs.wholesalePrice + inputs.damageCostPerUnit);
+                    const packagingTotal = inputs.totalOrders * inputs.packagingCostPerOrder;
+                    const flyerTotal = inputs.totalOrders * inputs.flyerCostPerOrder;
+                    const warehouseTotal = inputs.totalOrders * inputs.warehouseCostPerOrder;
+                    
+                    const totalCosts = cogs + adsTotal + shippingTotal + returnsTotal + damageTotal + packagingTotal + flyerTotal + warehouseTotal;
+                    const grossProfit = revenue - totalCosts;
+                    const profitPerTotalOrder = grossProfit / inputs.totalOrders;
+                    const profitPerDelivered = deliveredCount > 0 ? grossProfit / deliveredCount : 0;
+                    const profitMargin = revenue > 0 ? grossProfit / revenue : 0;
+                    const isProfitable = grossProfit >= 0;
+                    
+                    // Calculate suggested price if not profitable
+                    let suggestedPrice = null;
+                    if (!isProfitable || (inputs.targetProfitMargin && profitMargin < inputs.targetProfitMargin)) {
+                        suggestedPrice = calculateSuggestedPrice(inputs, deliveryRate, damagedCount);
+                    }
+                    
+                    results.push({
+                        deliveryRate,
+                        deliveredCount,
+                        returnCount,
+                        damagedCount,
+                        revenue,
+                        cogs,
+                        adsTotal,
+                        shippingTotal,
+                        returnsTotal,
+                        damageTotal,
+                        totalCosts,
+                        grossProfit,
+                        profitPerTotalOrder,
+                        profitPerDelivered,
+                        profitMargin,
+                        isProfitable,
+                        suggestedPrice,
+                        isActual: false
+                    });
+                });
+            }
+            
+            return results;
+        }
+
+        function calculateSuggestedPrice(inputs, deliveryRate, damagedCount = 0) {
+            const deliveredCount = Math.round(inputs.totalOrders * deliveryRate);
+            const returnCount = inputs.totalOrders - deliveredCount;
+            
+            const cogs = inputs.cogsOn === 'delivered' 
+                ? deliveredCount * inputs.wholesalePrice 
+                : inputs.totalOrders * inputs.wholesalePrice;
+            
+            const adsTotal = inputs.totalOrders * inputs.adCostPerOrder;
+            const shippingTotal = inputs.totalOrders * inputs.shippingCostPerOrder;
+            const returnsTotal = returnCount * inputs.returnCostPerReturn;
+            const damageTotal = damagedCount * (inputs.wholesalePrice + inputs.damageCostPerUnit);
+            const packagingTotal = inputs.totalOrders * inputs.packagingCostPerOrder;
+            const flyerTotal = inputs.totalOrders * inputs.flyerCostPerOrder;
+            const warehouseTotal = inputs.totalOrders * inputs.warehouseCostPerOrder;
+            const fixedCosts = cogs + adsTotal + shippingTotal + returnsTotal + damageTotal + packagingTotal + flyerTotal + warehouseTotal;
+            
+            const targetMargin = inputs.targetProfitMargin || 0;
+            
+            // Calculate minimum price for break-even or target margin
+            const minPrice = deliveredCount > 0 
+                ? fixedCosts / (deliveredCount * (1 - targetMargin))
+                : inputs.wholesalePrice * 2;
+            
+            return Math.max(minPrice, inputs.wholesalePrice);
+        }
+
+        function displayResults(results, inputs) {
+            displaySummaryCards(results);
+            displayChart(results);
+            displayResultsTable(results);
+            displayDetailedBreakdown(results, inputs);
+            displaySuggestions(results, inputs);
+        }
+        
+        function displayDetailedBreakdown(results, inputs) {
+            const container = document.getElementById('breakdownContent');
+            container.innerHTML = '';
+            
+            results.forEach((result, index) => {
+                const breakdownDiv = document.createElement('div');
+                breakdownDiv.className = 'detailed-breakdown mb-6 p-4 border rounded-lg';
+                
+                const isProfit = result.grossProfit >= 0;
+                const statusClass = isProfit ? 'text-green-600' : 'text-red-600';
+                const statusIcon = isProfit ? 'fas fa-check-circle' : 'fas fa-times-circle';
+                
+                breakdownDiv.innerHTML = `
+                    <div class="breakdown-header mb-4 p-3 bg-gray-100 rounded">
+                        <h4 class="font-bold text-lg flex items-center">
+                            <i class="${statusIcon} ${statusClass} ml-2"></i>
+                            سيناريو ${result.isActual ? 'البيانات الفعلية' : 'معدل التسليم ' + (result.deliveryRate * 100).toFixed(0) + '%'}
+                            <span class="mr-auto ${statusClass}">${formatCurrency(result.grossProfit)}</span>
+                        </h4>
+                    </div>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="space-y-2">
+                            <h5 class="font-semibold text-blue-800 border-b pb-1">الإيرادات والكميات</h5>
+                            <div class="flex justify-between"><span>الوحدات المسلمة:</span><span class="font-medium">${result.deliveredCount.toLocaleString()}</span></div>
+                            <div class="flex justify-between"><span>المرتجعات:</span><span class="font-medium">${result.returnCount.toLocaleString()}</span></div>
+                            <div class="flex justify-between"><span>الوحدات الهالكة:</span><span class="font-medium text-red-600">${(result.damagedCount || 0).toLocaleString()}</span></div>
+                            <div class="flex justify-between border-t pt-2"><span class="font-semibold">إجمالي الإيرادات:</span><span class="font-bold text-green-600">${formatCurrency(result.revenue)}</span></div>
+                        </div>
+                        
+                        <div class="space-y-2">
+                            <h5 class="font-semibold text-red-800 border-b pb-1">تفصيل التكاليف</h5>
+                            <div class="flex justify-between"><span>تكلفة البضاعة:</span><span class="font-medium">${formatCurrency(result.cogs)}</span></div>
+                            <div class="flex justify-between"><span>تكلفة الإعلانات:</span><span class="font-medium">${formatCurrency(result.adsTotal)}</span></div>
+                            <div class="flex justify-between"><span>تكلفة الشحن:</span><span class="font-medium">${formatCurrency(result.shippingTotal)}</span></div>
+                            <div class="flex justify-between"><span>تكلفة المرتجعات:</span><span class="font-medium">${formatCurrency(result.returnsTotal)}</span></div>
+                            ${result.damageTotal ? `<div class="flex justify-between"><span>تكلفة الهالك:</span><span class="font-medium text-red-600">${formatCurrency(result.damageTotal)}</span></div>` : ''}
+                            ${result.packagingTotal ? `<div class="flex justify-between"><span>تكلفة التغليف:</span><span class="font-medium">${formatCurrency(inputs.totalOrders * inputs.packagingCostPerOrder)}</span></div>` : ''}
+                            ${result.flyerTotal ? `<div class="flex justify-between"><span>تكلفة الفلايرات:</span><span class="font-medium">${formatCurrency(inputs.totalOrders * inputs.flyerCostPerOrder)}</span></div>` : ''}
+                            ${result.warehouseTotal ? `<div class="flex justify-between"><span>تكلفة المخزن:</span><span class="font-medium">${formatCurrency(inputs.totalOrders * inputs.warehouseCostPerOrder)}</span></div>` : ''}
+                            <div class="flex justify-between border-t pt-2"><span class="font-semibold">إجمالي التكاليف:</span><span class="font-bold text-red-600">${formatCurrency(result.totalCosts)}</span></div>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-4 p-3 ${isProfit ? 'bg-green-50' : 'bg-red-50'} rounded">
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-center">
+                            <div>
+                                <div class="text-sm text-gray-600">الربح لكل طلب</div>
+                                <div class="font-bold ${statusClass}">${formatCurrency(result.profitPerTotalOrder)}</div>
+                            </div>
+                            <div>
+                                <div class="text-sm text-gray-600">الربح لكل وحدة مسلمة</div>
+                                <div class="font-bold ${statusClass}">${formatCurrency(result.profitPerDelivered)}</div>
+                            </div>
+                            <div>
+                                <div class="text-sm text-gray-600">هامش الربح</div>
+                                <div class="font-bold ${statusClass}">${(result.profitMargin * 100).toFixed(2)}%</div>
+                            </div>
+                        </div>
+                        
+                        ${result.suggestedPrice ? `
+                            <div class="mt-3 p-2 bg-yellow-100 rounded border border-yellow-300">
+                                <div class="text-sm text-yellow-800">
+                                    <i class="fas fa-lightbulb ml-1"></i>
+                                    <strong>سعر مقترح للربحية:</strong> ${formatCurrency(result.suggestedPrice)} جنيه
+                                    (زيادة ${formatCurrency(result.suggestedPrice - inputs.sellingPrice)})
+                                </div>
+                            </div>
+                        ` : ''}
+                    </div>
+                `;
+                
+                container.appendChild(breakdownDiv);
+            });
+        }
+
+        function displaySummaryCards(results) {
+            if (!results || results.length === 0) {
+                return;
+            }
+            
+            const profits = results.map(r => r.grossProfit);
+            const bestProfit = Math.max(...profits);
+            const worstProfit = Math.min(...profits);
+            const avgProfit = profits.reduce((a, b) => a + b, 0) / profits.length;
+            const profitableCount = results.filter(r => r.isProfitable).length;
+            const profitablePercentage = (profitableCount / results.length * 100).toFixed(0);
+            
+            const bestResult = results.find(r => r.grossProfit === bestProfit);
+            const worstResult = results.find(r => r.grossProfit === worstProfit);
+            
+            // Update best case
+            document.getElementById('bestCaseProfit').textContent = formatCurrency(bestProfit);
+            document.getElementById('bestCaseProfit').className = bestProfit >= 0 ? 'text-3xl font-bold text-green-600' : 'text-3xl font-bold text-red-600';
+            document.getElementById('bestCaseLabel').textContent = bestProfit >= 0 ? 'أفضل ربح متوقع' : 'أقل خسارة متوقعة';
+            
+            if (results.length === 1 && bestResult.isActual) {
+                document.getElementById('bestCaseRate').textContent = 'البيانات الفعلية';
+            } else {
+                document.getElementById('bestCaseRate').textContent = `عند معدل تسليم ${(bestResult.deliveryRate * 100).toFixed(0)}%`;
+            }
+            
+            // Update worst case
+            document.getElementById('worstCaseProfit').textContent = formatCurrency(worstProfit);
+            document.getElementById('worstCaseProfit').className = worstProfit >= 0 ? 'text-3xl font-bold text-green-600' : 'text-3xl font-bold text-red-600';
+            document.getElementById('worstCaseLabel').textContent = worstProfit >= 0 ? 'أقل ربح متوقع' : 'أسوأ خسارة متوقعة';
+            
+            if (results.length === 1 && worstResult.isActual) {
+                document.getElementById('worstCaseRate').textContent = 'البيانات الفعلية';
+            } else {
+                document.getElementById('worstCaseRate').textContent = `عند معدل تسليم ${(worstResult.deliveryRate * 100).toFixed(0)}%`;
+            }
+            
+            // Average profit
+            document.getElementById('avgProfit').textContent = formatCurrency(avgProfit);
+            document.getElementById('avgProfit').className = avgProfit >= 0 ? 'text-3xl font-bold text-green-600' : 'text-3xl font-bold text-red-600';
+            
+            // Profitable scenarios
+            document.getElementById('profitableScenariosCount').textContent = `${profitableCount}/${results.length}`;
+            document.getElementById('profitableScenariosPercentage').textContent = `${profitablePercentage}% مربحة`;
+        }
+
+        function displayChart(results) {
+            const ctx = document.getElementById('profitChart').getContext('2d');
+            
+            if (profitChart) {
+                profitChart.destroy();
+            }
+            
+            const labels = results.map(r => `${(r.deliveryRate * 100).toFixed(0)}%`);
+            const profits = results.map(r => r.grossProfit);
+            const colors = profits.map(p => p >= 0 ? '#10b981' : '#ef4444');
+            
+            // Determine if mobile for responsive adjustments
+            const isMobile = window.innerWidth < 768;
+            
+            profitChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'الربح الإجمالي (جنيه)',
+                        data: profits,
+                        borderColor: '#667eea',
+                        backgroundColor: 'rgba(102, 126, 234, 0.1)',
+                        pointBackgroundColor: colors,
+                        pointBorderColor: colors,
+                        pointRadius: isMobile ? 4 : 6,
+                        pointHoverRadius: isMobile ? 6 : 8,
+                        tension: 0.4,
+                        fill: true,
+                        borderWidth: isMobile ? 2 : 3
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            labels: {
+                                font: {
+                                    family: 'Cairo',
+                                    size: isMobile ? 10 : 12
+                                },
+                                padding: isMobile ? 10 : 20
+                            }
+                        },
+                        tooltip: {
+                            titleFont: {
+                                family: 'Cairo',
+                                size: isMobile ? 11 : 14
+                            },
+                            bodyFont: {
+                                family: 'Cairo',
+                                size: isMobile ? 10 : 12
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                callback: function(value) {
+                                    if (isMobile) {
+                                        return new Intl.NumberFormat('ar-EG', {
+                                            style: 'currency',
+                                            currency: 'EGP',
+                                            notation: 'compact'
+                                        }).format(value);
+                                    }
+                                    return formatCurrency(value);
+                                },
+                                font: {
+                                    family: 'Cairo',
+                                    size: isMobile ? 9 : 11
+                                },
+                                maxTicksLimit: isMobile ? 5 : 8
+                            },
+                            grid: {
+                                color: 'rgba(0,0,0,0.1)'
+                            }
+                        },
+                        x: {
+                            ticks: {
+                                font: {
+                                    family: 'Cairo',
+                                    size: isMobile ? 9 : 11
+                                }
+                            },
+                            grid: {
+                                color: 'rgba(0,0,0,0.1)'
+                            }
+                        }
+                    },
+                    interaction: {
+                        intersect: false,
+                        mode: 'index'
+                    }
+                }
+            });
+        }
+
+        function displayResultsTable(results) {
+            const tbody = document.getElementById('resultsTableBody');
+            tbody.innerHTML = '';
+            
+            results.forEach(result => {
+                const row = document.createElement('tr');
+                row.className = 'table-hover';
+                
+                const profitClass = result.isProfitable ? 'profit-positive' : 'profit-negative';
+                const statusIcon = result.isProfitable ? 'fas fa-check-circle text-green-500' : 'fas fa-times-circle text-red-500';
+                const statusText = result.isProfitable ? 'مربح' : 'خاسر';
+                
+                const damagedCount = result.damagedCount || 0;
+                const damageTotal = result.damageTotal || 0;
+                
+                row.innerHTML = `
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
+                        ${result.isActual ? 'فعلي' : (result.deliveryRate * 100).toFixed(0) + '%'}
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                        ${result.deliveredCount.toLocaleString()}
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                        ${result.returnCount.toLocaleString()}
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-red-600 font-medium">
+                        ${damagedCount.toLocaleString()}
+                        ${damageTotal > 0 ? `<br><span class="text-xs">(${formatCurrency(damageTotal)})</span>` : ''}
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                        ${formatCurrency(result.revenue)}
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                        ${formatCurrency(result.totalCosts)}
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-semibold ${profitClass}">
+                        ${formatCurrency(result.grossProfit)}
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm ${profitClass}">
+                        ${(result.profitMargin * 100).toFixed(2)}%
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm">
+                        <span class="flex items-center">
+                            <i class="${statusIcon} ml-1"></i>
+                            ${statusText}
+                        </span>
+                    </td>
+                `;
+                
+                tbody.appendChild(row);
+            });
+        }
+
+        function displaySuggestions(results, inputs) {
+            const container = document.getElementById('suggestionsContainer');
+            container.innerHTML = '';
+            
+            const hasLosses = results.some(r => !r.isProfitable);
+            const hasSubOptimal = results.some(r => inputs.targetProfitMargin && r.profitMargin < inputs.targetProfitMargin);
+            
+            if (hasLosses || hasSubOptimal) {
+                const suggestionBox = document.createElement('div');
+                suggestionBox.className = 'suggestion-box rounded-lg p-4 md:p-6 mb-6 md:mb-8 slide-in';
+                
+                let suggestions = '';
+                let detailedRecommendations = generateDetailedRecommendations(results, inputs);
+                
+                results.forEach(result => {
+                    if (!result.isProfitable || (inputs.targetProfitMargin && result.profitMargin < inputs.targetProfitMargin)) {
+                        suggestions += `
+                            <div class="mb-4 p-3 md:p-4 bg-white bg-opacity-50 rounded-lg">
+                                <h4 class="font-semibold text-orange-800 mb-2 text-sm md:text-base">
+                                    <i class="fas fa-exclamation-triangle ml-1"></i>
+                                    سيناريو معدل التسليم ${(result.deliveryRate * 100).toFixed(0)}%
+                                </h4>
+                                <p class="text-xs md:text-sm text-gray-700 mb-2">
+                                    ${!result.isProfitable ? 'هذا السيناريو يؤدي إلى خسارة' : 'هذا السيناريو لا يحقق الهامش المستهدف'}
+                                    ${formatCurrency(result.grossProfit)}
+                                </p>
+                                <p class="text-xs md:text-sm font-medium text-green-700">
+                                    <i class="fas fa-lightbulb ml-1"></i>
+                                    السعر المقترح: ${formatCurrency(result.suggestedPrice)} جنيه
+                                    (زيادة ${formatCurrency(result.suggestedPrice - inputs.sellingPrice)})
+                                </p>
+                            </div>
+                        `;
+                    }
+                });
+                
+                suggestionBox.innerHTML = `
+                    <h3 class="text-base md:text-lg font-bold text-orange-800 mb-4 flex items-center">
+                        <i class="fas fa-magic text-yellow-600 ml-2"></i>
+                        اقتراحات التحسين
+                    </h3>
+                    ${suggestions}
+                    
+                    <div class="mt-4 space-y-3">
+                        <div class="p-3 bg-blue-100 rounded-lg">
+                            <h4 class="font-semibold text-blue-800 mb-2 text-sm md:text-base">
+                                <i class="fas fa-chart-line ml-1"></i>
+                                استراتيجيات تحسين الربحية
+                            </h4>
+                            ${detailedRecommendations.strategies}
+                        </div>
+                        
+                        <div class="p-3 bg-purple-100 rounded-lg">
+                            <h4 class="font-semibold text-purple-800 mb-2 text-sm md:text-base">
+                                <i class="fas fa-cogs ml-1"></i>
+                                خطوات عملية فورية
+                            </h4>
+                            ${detailedRecommendations.actions}
+                        </div>
+                        
+                        <div class="p-3 bg-yellow-100 rounded-lg">
+                            <h4 class="font-semibold text-yellow-800 mb-2 text-sm md:text-base">
+                                <i class="fas fa-exclamation-circle ml-1"></i>
+                                تحذيرات مهمة
+                            </h4>
+                            ${detailedRecommendations.warnings}
+                        </div>
+                    </div>
+                `;
+                
+                container.appendChild(suggestionBox);
+            } else {
+                const successBox = document.createElement('div');
+                successBox.className = 'bg-green-50 border border-green-200 rounded-lg p-4 md:p-6 mb-6 md:mb-8 slide-in';
+                successBox.innerHTML = `
+                    <h3 class="text-base md:text-lg font-bold text-green-800 mb-2 flex items-center">
+                        <i class="fas fa-check-circle text-green-600 ml-2"></i>
+                        تهانينا! منتجك مربح في جميع السيناريوهات
+                    </h3>
+                    <p class="text-green-700 text-sm md:text-base">
+                        جميع معدلات التسليم المختبرة تحقق أرباحاً إيجابية. يمكنك المتابعة بثقة مع استراتيجية التسعير الحالية.
+                    </p>
+                    
+                    <div class="mt-4 p-3 bg-green-200 bg-opacity-50 rounded-lg">
+                        <h4 class="font-semibold text-green-800 mb-2">نصائح للنمو:</h4>
+                        <ul class="text-sm text-green-700 space-y-1">
+                            <li>• فكر في زيادة حجم الطلبات لتحسين الأرباح الإجمالية</li>
+                            <li>• استثمر في تحسين معدل التسليم أكثر</li>
+                            <li>• ادرس إمكانية تطوير منتجات مكملة</li>
+                        </ul>
+                    </div>
+                `;
+                
+                container.appendChild(successBox);
+            }
+        }
+        
+        function generateDetailedRecommendations(results, inputs) {
+            const losingResults = results.filter(r => !r.isProfitable);
+            const avgLoss = losingResults.length > 0 ? 
+                losingResults.reduce((sum, r) => sum + Math.abs(r.grossProfit), 0) / losingResults.length : 0;
+            
+            const strategies = `
+                <ul class="text-sm text-blue-700 space-y-1">
+                    <li><strong>1. تقليل تكلفة الإعلان:</strong> حاول تقليل تكلفة الإعلان من ${inputs.adCostPerOrder} جنيه إلى ${Math.max(10, inputs.adCostPerOrder * 0.7).toFixed(0)} جنيه</li>
+                    <li><strong>2. تحسين معدل التسليم:</strong> زيادة معدل التسليم بـ 10% يمكن أن توفر ${formatCurrency(inputs.totalOrders * inputs.sellingPrice * 0.1)}</li>
+                    <li><strong>3. التفاوض على تكاليف الشحن:</strong> تقليل ${inputs.shippingCostPerOrder} جنيه يوفر ${formatCurrency(inputs.totalOrders * 5)} شهرياً</li>
+                    <li><strong>4. تحسين إدارة المخزون:</strong> تقليل الهالك من ${inputs.expectedDamaged} إلى ${Math.max(0, inputs.expectedDamaged * 0.5).toFixed(0)} وحدة</li>
+                </ul>
+            `;
+            
+            const actions = `
+                <ul class="text-sm text-purple-700 space-y-1">
+                    <li>• <strong>فوراً:</strong> راجع استهداف الإعلانات وأوقف الحملات غير المربحة</li>
+                    <li>• <strong>هذا الأسبوع:</strong> تفاوض مع شركة الشحن على تخفيض التكاليف</li>
+                    <li>• <strong>هذا الشهر:</strong> حسّن وصف المنتج وصوره لتقليل المرتجعات</li>
+                    <li>• <strong>طويل المدى:</strong> ابحث عن موردين بأسعار أفضل أو كميات أكبر</li>
+                </ul>
+            `;
+            
+            const warnings = `
+                <ul class="text-sm text-yellow-700 space-y-1">
+                    <li>⚠️ <strong>تكلفة الإعلان عالية:</strong> ${((inputs.adCostPerOrder / inputs.sellingPrice) * 100).toFixed(1)}% من سعر البيع</li>
+                    <li>⚠️ <strong>معدل الهالك:</strong> ${((inputs.expectedDamaged / inputs.totalOrders) * 100).toFixed(1)}% من إجمالي الطلبات</li>
+                    <li>⚠️ <strong>هامش مخاطرة:</strong> احذر من انخفاض معدل التسليم تحت ${Math.max(60, results.find(r => r.isProfitable)?.deliveryRate * 100 || 70).toFixed(0)}%</li>
+                </ul>
+            `;
+            
+            return { strategies, actions, warnings };
+        }
+
+        function showResultContainers() {
+            document.getElementById('summaryCards').classList.remove('hidden');
+            document.getElementById('chartContainer').classList.remove('hidden');
+            document.getElementById('resultsContainer').classList.remove('hidden');
+            document.getElementById('detailedBreakdown').classList.remove('hidden');
+            document.getElementById('suggestionsContainer').classList.remove('hidden');
+        }
+
+        function formatCurrency(amount) {
+            return new Intl.NumberFormat('ar-EG', {
+                style: 'currency',
+                currency: 'EGP',
+                minimumFractionDigits: 0,
+                maximumFractionDigits: 0
+            }).format(amount);
+        }
+
+        function exportToCSV() {
+            if (calculationResults.length === 0) {
+                alert('لا توجد بيانات للتصدير');
+                return;
+            }
+            
+            const headers = [
+                'معدل التسليم',
+                'الوحدات المسلمة',
+                'المرتجعات',
+                'الإيرادات',
+                'التكاليف الكلية',
+                'الربح الإجمالي',
+                'هامش الربح',
+                'مربح؟'
+            ];
+            
+            const csvContent = [
+                headers.join(','),
+                ...calculationResults.map(result => [
+                    (result.deliveryRate * 100).toFixed(0) + '%',
+                    result.deliveredCount,
+                    result.returnCount,
+                    result.revenue.toFixed(2),
+                    result.totalCosts.toFixed(2),
+                    result.grossProfit.toFixed(2),
+                    (result.profitMargin * 100).toFixed(2) + '%',
+                    result.isProfitable ? 'نعم' : 'لا'
+                ].join(','))
+            ].join('\n');
+            
+            downloadFile('hit-and-run-analysis.csv', csvContent, 'text/csv');
+        }
+
+        function exportToJSON() {
+            if (calculationResults.length === 0) {
+                alert('لا توجد بيانات للتصدير');
+                return;
+            }
+            
+            const exportData = {
+                timestamp: new Date().toISOString(),
+                results: calculationResults
+            };
+            
+            downloadFile('hit-and-run-analysis.json', JSON.stringify(exportData, null, 2), 'application/json');
+        }
+
+        function printReport() {
+            // Add print-specific content
+            const printDate = new Date().toLocaleDateString('ar-EG');
+            const inputs = gatherInputs();
+            
+            // Calculate summary stats
+            const profitableCount = calculationResults.filter(r => r.isProfitable).length;
+            const totalScenarios = calculationResults.length;
+            const avgProfit = calculationResults.reduce((sum, r) => sum + r.grossProfit, 0) / totalScenarios;
+            
+            // Create comprehensive print header
+            const printHeader = document.createElement('div');
+            printHeader.className = 'print-only';
+            printHeader.innerHTML = `
+                <div style="text-align: center; margin-bottom: 20px; border-bottom: 2px solid #333; padding-bottom: 10px;">
+                    <h1 style="margin: 0; font-size: 18px;">تقرير ربح وخسارة الهِت آند رن</h1>
+                    <p style="margin: 5px 0;"><strong>المنتج:</strong> ${inputs.productName}</p>
+                    <p style="margin: 5px 0;"><strong>تاريخ التقرير:</strong> ${printDate}</p>
+                    <div style="margin-top: 10px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; text-align: center; font-size: 10px;">
+                        <div><strong>سعر الجملة:</strong> ${formatCurrency(inputs.wholesalePrice)}</div>
+                        <div><strong>سعر البيع:</strong> ${formatCurrency(inputs.sellingPrice)}</div>
+                        <div><strong>إجمالي الطلبات:</strong> ${inputs.totalOrders.toLocaleString()}</div>
+                        <div><strong>سيناريوهات مربحة:</strong> ${profitableCount}/${totalScenarios}</div>
+                    </div>
+                </div>
+            `;
+            
+            // Add to body temporarily
+            document.body.insertBefore(printHeader, document.body.firstChild);
+            
+            // Show detailed breakdown for print
+            const detailedBreakdown = document.getElementById('detailedBreakdown');
+            const originalBreakdownDisplay = detailedBreakdown.style.display;
+            detailedBreakdown.style.display = 'block';
+            
+            // Hide chart container during print to avoid issues
+            const chartContainer = document.getElementById('chartContainer');
+            const originalChartDisplay = chartContainer.style.display;
+            chartContainer.style.display = 'none';
+            
+            // Trigger print
+            window.print();
+            
+            // Cleanup after print
+            setTimeout(() => {
+                if (printHeader.parentNode) {
+                    printHeader.parentNode.removeChild(printHeader);
+                }
+                chartContainer.style.display = originalChartDisplay;
+                detailedBreakdown.style.display = originalBreakdownDisplay;
+            }, 1000);
+        }
+
+        function downloadFile(filename, content, contentType) {
+            const blob = new Blob([content], { type: contentType });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            window.URL.revokeObjectURL(url);
+        }
+    </script>
+</body>
+</html>
+
